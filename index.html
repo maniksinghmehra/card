@@ -1,1092 +1,642 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="card.png" />
-
-  <title>Look at me
-</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500&display=swap"
-    rel="stylesheet">
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background:
-        radial-gradient(circle at top,
-          #5365d6 0%,
-          #20213b 40%,
-          #09090f 100%);
-      font-family: 'Inter', sans-serif;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image:
-        url("https://www.transparenttextures.com/patterns/noise.png");
-      opacity: .035;
-      pointer-events: none;
-    }
-
-    .stack {
-      position: relative;
-      width: min(78vw, 1200px);
-      height: min(82vh, 820px);
-      aspect-ratio: 16/10;
-      perspective: 2400px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .paper {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      background:
-        linear-gradient(145deg,
-          #fffdf8,
-          #f3ede4);
-      border-radius: 24px;
-      padding: clamp(30px, 5vw, 90px);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      transform-origin: top center;
-      transform-style: preserve-3d;
-      cursor: grab;
-      will-change: transform, filter;
-      box-shadow:
-        0 30px 80px rgba(0, 0, 0, .25),
-        inset 0 0 0 1px rgba(0, 0, 0, .04);
-      transition:
-        box-shadow .35s ease,
-        transform .35s ease;
-
-      /* CRITICAL FOR MOBILE: Prevents page scroll when dragging the card */
-      touch-action: none;
-    }
-
-    .paper::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -8px;
-      width: 100%;
-      height: 12px;
-      background: rgba(0, 0, 0, .06);
-      filter: blur(10px);
-      opacity: .6;
-    }
-
-    .paper:hover {
-      box-shadow:
-        0 45px 120px rgba(0, 0, 0, .32),
-        inset 0 0 0 1px rgba(0, 0, 0, .04);
-    }
-
-    .paper:nth-child(1) {
-      z-index: 5;
-      top: 0px;
-    }
-
-    .paper:nth-child(2) {
-      z-index: 4;
-      top: 14px;
-      scale: .985;
-    }
-
-    .paper:nth-child(3) {
-      z-index: 3;
-      top: 28px;
-      scale: .97;
-    }
-
-    .paper:nth-child(4) {
-      z-index: 2;
-      top: 42px;
-      scale: .955;
-    }
-
-    .paper:nth-child(5) {
-      z-index: 1;
-      top: 56px;
-      scale: .94;
-    }
-
-    .number {
-      font-size: .8rem;
-      letter-spacing: 4px;
-      opacity: .35;
-      margin-bottom: 30px;
-    }
-
-    h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.4rem, 5.5vw, 5rem);
-      line-height: .9;
-      margin-bottom: 30px;
-      color: #111;
-    }
-
-    p {
-      font-size: clamp(.95rem, 1.1vw, 1.35rem);
-      line-height: 1.9;
-      max-width: min(700px, 90%);
-      color: #444;
-    }
-
-    .final {
-      background:
-        linear-gradient(145deg,
-          #111827,
-          #1f2937);
-    }
-
-    .final h1 {
-      color: white;
-    }
-
-    .final p {
-      color: rgba(255, 255, 255, .72);
-    }
-
-    .counter {
-      position: absolute;
-      bottom: 28px;
-      right: 34px;
-      color: rgba(255, 255, 255, .55);
-      font-size: .82rem;
-      letter-spacing: 3px;
-      z-index: 300;
-    }
-
-    .nav {
-      position: absolute;
-      right: -78px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      z-index: 500;
-    }
-
-    .nav-arrow {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: rgba(248, 244, 236, .92);
-      color: #111827;
-      font-size: .95rem;
-      border: 1px solid rgba(255, 255, 255, .4);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, .18);
-      cursor: pointer;
-      transition:
-        transform .25s ease,
-        background .25s ease,
-        box-shadow .25s ease;
-      user-select: none;
-      backdrop-filter: blur(12px);
-    }
-
-    .nav-arrow:hover {
-      transform: scale(1.08);
-      background: white;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, .25);
-    }
-
-    .nav-arrow:active {
-      transform: scale(.94);
-    }
-
-    /* INTRO PAGE */
-    .intro {
-      background:
-        linear-gradient(145deg,
-          #fffaf3,
-          #f6eee3);
-      overflow: hidden;
-    }
-
-    .flower {
-      position: absolute;
-      font-size: clamp(1.5rem, 3vw, 3rem);
-      opacity: .18;
-      user-select: none;
-      animation: floatFlower 6s ease-in-out infinite;
-    }
-
-    .flower1 {
-      top: 8%;
-      left: 10%;
-    }
-
-    .flower2 {
-      right: 12%;
-      top: 18%;
-      animation-delay: 2s;
-    }
-
-    .flower3 {
-      bottom: 14%;
-      left: 18%;
-      animation-delay: 4s;
-    }
-
-    .flower4 {
-      right: 18%;
-      bottom: 12%;
-      animation-delay: 1s;
-    }
-
-    @keyframes floatFlower {
-      0% {
-        transform: translateY(0px) rotate(0deg);
-      }
-
-      50% {
-        transform: translateY(-10px) rotate(4deg);
-      }
-
-      100% {
-        transform: translateY(0px) rotate(0deg);
-      }
-    }
-
-    .note {
-      position: absolute;
-      bottom: 42px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem;
-      letter-spacing: 1px;
-      opacity: .45;
-      font-style: italic;
-    }
-
-    /* PAGE 2 */
-    .page-two {
-      background:
-        linear-gradient(145deg,
-          #fffaf5,
-          #f2ebe3);
-      position: relative;
-    }
-
-    .page-two h1 {
-      margin-bottom: 40px;
-    }
-
-    .page-two p {
-      max-width: 760px;
-      font-size: clamp(1rem, 1.15vw, 1.4rem);
-      line-height: 2;
-      color: #3b3b3b;
-    }
-
-    .sparkle {
-      position: absolute;
-      opacity: .18;
-      animation: drift 5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .sparkle1 {
-      top: 12%;
-      right: 14%;
-      font-size: 2rem;
-    }
-
-    .sparkle2 {
-      bottom: 18%;
-      left: 12%;
-      font-size: 1.6rem;
-      animation-delay: 2s;
-    }
-
-    .sparkle3 {
-      top: 50%;
-      right: 8%;
-      font-size: 1.2rem;
-      animation-delay: 4s;
-    }
-
-    @keyframes drift {
-      0% {
-        transform: translateY(0px) rotate(0deg);
-      }
-
-      50% {
-        transform: translateY(-8px) rotate(8deg);
-      }
-
-      100% {
-        transform: translateY(0px) rotate(0deg);
-      }
-    }
-
-    .tape {
-      position: absolute;
-      width: 120px;
-      height: 30px;
-      background: rgba(255, 255, 255, .35);
-      backdrop-filter: blur(2px);
-      border: 1px solid rgba(255, 255, 255, .25);
-      opacity: .6;
-    }
-
-    .tape1 {
-      top: 26px;
-      left: 50px;
-      transform: rotate(-8deg);
-    }
-
-    .tape2 {
-      right: 70px;
-      bottom: 36px;
-      transform: rotate(12deg);
-    }
-
-    .scribble {
-      position: absolute;
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      opacity: .28;
-      letter-spacing: 1px;
-      pointer-events: none;
-    }
-
-    .scribble1 {
-      top: 18%;
-      right: 10%;
-      transform: rotate(-6deg);
-      font-size: 1.1rem;
-    }
-
-    .scribble2 {
-      bottom: 16%;
-      left: 10%;
-      transform: rotate(5deg);
-      font-size: 1rem;
-    }
-
-    .constellation {
-      position: absolute;
-      top: 22%;
-      left: 8%;
-      width: 180px;
-      height: 80px;
-      border-top: 1px dashed rgba(0, 0, 0, .12);
-      border-right: 1px dashed rgba(0, 0, 0, .12);
-      border-radius: 0 40px 0 0;
-      transform: rotate(-8deg);
-      opacity: .5;
-    }
-
-    /* VINYL */
-    .vinyl-page {
-      gap: 50px;
-    }
-
-    .vinyl-wrapper {
-      position: relative;
-      width: min(420px, 60vw);
-      height: min(420px, 60vw);
-      margin: auto;
-      transform: translateX(25px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .album-cover {
-      position: relative;
-      width: 70%;
-      aspect-ratio: 1;
-      border-radius: 12px;
-      overflow: hidden;
-      z-index: 5;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, .35);
-    }
-
-    .album-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .vinyl {
-      position: absolute;
-      width: 66%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      right: 8%;
-      overflow: hidden;
-      background:
-        repeating-radial-gradient(circle,
-          #111 0px,
-          #111 2px,
-          #1c1c1c 3px,
-          #111 4px);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
-      z-index: 2;
-    }
-
-    .vinyl-center {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 22%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: #f8f4ec;
-    }
-
-    .shine {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background:
-        linear-gradient(130deg,
-          transparent 20%,
-          rgba(255, 255, 255, .14),
-          transparent 70%);
-      animation: shineMove 5s linear infinite;
-    }
-
-    @keyframes shineMove {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    /* MOBILE OPTIMIZATIONS */
-    @media(max-width: 768px) {
-      .stack {
-        width: 88vw;
-        height: 70vh;
-        aspect-ratio: auto;
-      }
-
-      .paper {
-        border-radius: 18px;
-        padding: 28px;
-      }
-
-      .nav {
-        right: auto;
-        left: 50%;
-        top: auto;
-        bottom: -65px;
-        transform: translateX(-50%);
-        flex-direction: row;
-        gap: 20px;
-      }
-
-      .nav-arrow {
-        width: 42px;
-        height: 42px;
-        font-size: .9rem;
-      }
-
-      .page-two p {
-        line-height: 1.6;
-        font-size: .95rem;
-      }
-
-      h1 {
-        margin-bottom: 20px;
-        font-size: clamp(2rem, 8vw, 3rem);
-      }
-
-      p {
-        font-size: 0.95rem;
-      }
-
-      .number {
-        margin-bottom: 15px;
-      }
-
-      .vinyl-page {
-        gap: 24px;
-        align-items: center;
-        text-align: center;
-      }
-
-      .vinyl-wrapper {
-        width: min(260px, 72vw);
-        height: min(260px, 72vw);
-        transform: none;
-        margin: 0 auto;
-        overflow: visible;
-      }
-
-      .album-cover {
-        width: 72%;
-        z-index: 3;
-      }
-
-      .vinyl {
-        width: 62%;
-        right: -2%;
-      }
-
-      .counter {
-        top: 20px;
-        bottom: auto;
-        right: 20px;
-      }
-    }
-
-    /* MINIMAL LOCK */
-    .lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background:
-        radial-gradient(circle at top,
-          #5365d6 0%,
-          #20213b 40%,
-          #09090f 100%);
-    }
-
-    .lock-screen::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        url("https://www.transparenttextures.com/patterns/noise.png");
-      opacity: .03;
-    }
-
-    .minimal-lock {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      width: min(85vw, 340px);
-    }
-
-    .lock-question {
-      font-family: "Cormorant Garamond", serif;
-      font-size: clamp(1.4rem, 3vw, 2rem);
-      color: rgba(255, 255, 255, .92);
-      letter-spacing: .4px;
-    }
-
-    #passwordInput {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, .22);
-      padding: 10px 2px;
-      color: white;
-      font-size: .95rem;
-      text-align: center;
-      outline: none;
-      transition:
-        border-color .25s ease,
-        opacity .25s ease;
-    }
-
-    #passwordInput:focus {
-      border-color: rgba(255, 255, 255, .6);
-    }
-
-    #passwordInput::placeholder {
-      color: rgba(255, 255, 255, .28);
-    }
-
-    .shake {
-      animation: shake .28s linear;
-    }
-
-    @keyframes shake {
-      0% {
-        transform: translateX(0px);
-      }
-
-      25% {
-        transform: translateX(-5px);
-      }
-
-      50% {
-        transform: translateX(5px);
-      }
-
-      75% {
-        transform: translateX(-3px);
-      }
-
-      100% {
-        transform: translateX(0px);
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#09090f" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Look at me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root { --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { overscroll-behavior: none; width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
+body {
+  display: flex; justify-content: center; align-items: center;
+  background: radial-gradient(circle at top, #5365d6 0%, #20213b 40%, #09090f 100%);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; opacity: .035; pointer-events: none;
+  background-image: var(--noise);
+}
+.stack {
+  position: relative; width: min(78vw, 1200px);
+  height: min(82vh, 820px); height: min(82dvh, 820px);
+  perspective: 2600px; display: flex; justify-content: center; align-items: center;
+}
+.paper {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: linear-gradient(145deg, #fffdf8, #f3ede4);
+  border-radius: 24px; padding: clamp(30px, 5vw, 90px); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+  transform-origin: top center;
+  cursor: grab; user-select: none; -webkit-user-select: none; will-change: transform; touch-action: none;
+  box-shadow: 0 7px 0 -2px #e9e1d5, 0 14px 0 -4px #ddd4c6, 0 20px 40px -6px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.04);
+  padding-top: calc(clamp(30px, 5vw, 90px) + 26px);
+  background-blend-mode: multiply;
+}
+.paper::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 36px; pointer-events: none;
+  background: radial-gradient(circle at center, #0d0d18 0 5px, #cfc6b8 5.5px 6.5px, transparent 7px) 0 0 / calc(100% / 14) 36px repeat-x;
+}
+.paper::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
+.paper.back { background: repeating-linear-gradient(transparent 0 41px, rgba(0,0,0,.05) 41px 42px), linear-gradient(145deg, #ece4d7, #ddd4c5); }
+.hint { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; z-index: 300; pointer-events: none;
+  color: rgba(255,255,255,.4); font-size: .72rem; letter-spacing: 3px; text-transform: uppercase; transition: opacity .8s ease; }
+.hint.hide { opacity: 0; }
+.paper.back > * { visibility: hidden; }
+.coils { position: absolute; left: 0; right: 0; top: -2px; height: 40px; display: flex; z-index: 600; pointer-events: none; }
+.coil { flex: 1; display: flex; justify-content: center; }
+.coil i {
+  display: block; width: 14px; height: 40px; border-radius: 9px; transform: rotate(-10deg);
+  border: 3px solid; border-color: #e4e7ee #8d93a3 #4d5262 #b7bdcb;
+  box-shadow: 0 4px 6px rgba(0,0,0,.45), inset 0 0 2px rgba(255,255,255,.4);
+}
+.number { font-size: .8rem; letter-spacing: 4px; opacity: .35; margin-bottom: 30px; }
+h1 {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem, 5.5vw, 5rem);
+  line-height: .9; margin-bottom: 30px; color: #111;
+}
+p { font-size: clamp(.95rem, 1.1vw, 1.35rem); line-height: 1.9; max-width: min(700px, 90%); color: #444; }
+.final { background: linear-gradient(145deg, #111827, #1f2937); }
+.final h1 { color: #fff; }
+.final p { color: rgba(255,255,255,.72); }
+.counter {
+  position: fixed; bottom: 28px; right: 34px; color: rgba(255,255,255,.55);
+  font-size: .82rem; letter-spacing: 3px; z-index: 300;
+}
+.nav {
+  position: absolute; right: -78px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 14px; z-index: 500;
+}
+.nav-arrow {
+  width: 46px; height: 46px; border-radius: 999px; padding: 0; font-family: inherit;
+  display: flex; justify-content: center; align-items: center;
+  background: rgba(248,244,236,.92); color: #111827; font-size: .95rem;
+  border: 1px solid rgba(255,255,255,.4); box-shadow: 0 12px 35px rgba(0,0,0,.18);
+  cursor: pointer; user-select: none; backdrop-filter: blur(12px);
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease, opacity .25s ease;
+}
+.nav-arrow:hover { transform: scale(1.08); background: #fff; box-shadow: 0 18px 45px rgba(0,0,0,.25); }
+.nav-arrow:active { transform: scale(.94); }
+.nav-arrow:disabled { opacity: .3; pointer-events: none; }
+
+/* PAGE 1 */
+.intro { background: linear-gradient(145deg, #fffaf3, #f6eee3); }
+.flower { position: absolute; font-size: clamp(1.5rem, 3vw, 3rem); opacity: .18; user-select: none; animation: floatFlower 6s ease-in-out infinite; }
+.flower1 { top: 8%; left: 10%; }
+.flower2 { right: 12%; top: 18%; animation-delay: 2s; }
+.flower3 { bottom: 14%; left: 18%; animation-delay: 4s; }
+.flower4 { right: 18%; bottom: 12%; animation-delay: 1s; }
+@keyframes floatFlower { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(4deg); } }
+.note {
+  position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-family: 'Cormorant Garamond', serif; font-size: 1rem; letter-spacing: 1px; opacity: .45; font-style: italic;
+}
+
+/* PAGE 2 */
+.page-two { background: linear-gradient(145deg, #fffaf5, #f2ebe3); }
+.page-two h1 { margin-bottom: 40px; }
+.page-two p { max-width: 760px; font-size: clamp(1rem, 1.15vw, 1.4rem); line-height: 2; color: #3b3b3b; }
+.sparkle { position: absolute; opacity: .18; animation: drift 5s ease-in-out infinite; pointer-events: none; }
+.sparkle1 { top: 12%; right: 14%; font-size: 2rem; }
+.sparkle2 { bottom: 18%; left: 12%; font-size: 1.6rem; animation-delay: 2s; }
+.sparkle3 { top: 50%; right: 8%; font-size: 1.2rem; animation-delay: 4s; }
+@keyframes drift { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(8deg); } }
+.tape { position: absolute; width: 120px; height: 30px; background: rgba(255,255,255,.35); backdrop-filter: blur(2px); border: 1px solid rgba(255,255,255,.25); opacity: .6; }
+.tape1 { top: 60px; left: 50px; transform: rotate(-8deg); }
+.tape2 { right: 70px; bottom: 36px; transform: rotate(12deg); }
+.scribble { position: absolute; font-family: 'Cormorant Garamond', serif; font-style: italic; opacity: .28; letter-spacing: 1px; pointer-events: none; }
+.scribble1 { top: 18%; right: 10%; transform: rotate(-6deg); font-size: 1.1rem; }
+.scribble2 { bottom: 16%; left: 10%; transform: rotate(5deg); font-size: 1rem; }
+.constellation {
+  position: absolute; top: 22%; left: 8%; width: 180px; height: 80px; opacity: .5;
+  border-top: 1px dashed rgba(0,0,0,.12); border-right: 1px dashed rgba(0,0,0,.12);
+  border-radius: 0 40px 0 0; transform: rotate(-8deg); pointer-events: none;
+}
+
+/* VINYL */
+.vinyl-page { gap: 50px; }
+.vinyl-wrapper {
+  position: relative; width: min(420px, 60vw); height: min(420px, 60vw); margin: auto;
+  transform: translateX(25px); display: flex; justify-content: center; align-items: center;
+}
+.album-cover {
+  position: relative; width: 70%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; z-index: 5;
+  background: linear-gradient(145deg, #2a2a3a, #111); box-shadow: 0 30px 70px rgba(0,0,0,.35);
+}
+.album-cover img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.vinyl {
+  position: absolute; width: 66%; aspect-ratio: 1; border-radius: 50%; right: 8%; overflow: hidden; z-index: 2;
+  background: repeating-radial-gradient(circle, #111 0, #111 2px, #1c1c1c 3px, #111 4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+.vinyl-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22%; aspect-ratio: 1; border-radius: 50%; background: #f8f4ec; }
+.shine { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(130deg, transparent 20%, rgba(255,255,255,.14), transparent 70%); animation: shineMove 5s linear infinite; }
+@keyframes shineMove { to { transform: rotate(360deg); } }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .stack { width: 88vw; height: 70vh; height: 70dvh; }
+  .paper { border-radius: 18px; padding: 28px; padding-top: 54px; }
+  .nav { right: auto; left: 50%; top: auto; bottom: -65px; transform: translateX(-50%); flex-direction: row; gap: 20px; }
+  .nav-arrow { width: 42px; height: 42px; font-size: .9rem; }
+  .page-two p { line-height: 1.6; font-size: .95rem; }
+  h1 { margin-bottom: 20px; font-size: clamp(2rem, 8vw, 3rem); }
+  p { font-size: .95rem; }
+  .number { margin-bottom: 15px; }
+  .vinyl-page { gap: 24px; align-items: center; text-align: center; }
+  .vinyl-wrapper { width: min(260px, 72vw); height: min(260px, 72vw); transform: none; margin: 0 auto; overflow: visible; }
+  .album-cover { width: 72%; z-index: 3; }
+  .vinyl { width: 62%; right: -2%; }
+  .counter { top: 20px; bottom: auto; right: 20px; position: fixed; }
+}
+
+/* LOCK — dark academia, autumn rain, black cat */
+.lock-screen {
+  position: fixed; inset: 0; z-index: 99999; display: flex; justify-content: center; align-items: center; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 115%, rgba(176,86,32,.38), transparent 55%),
+    radial-gradient(ellipse at 50% 0%, #1d1513 0%, #0c0807 62%, #030202 100%);
+}
+.lock-screen::before { content: ""; position: absolute; inset: 0; opacity: .07; pointer-events: none; background-image: var(--noise); }
+.lock-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%); }
+.glow { position: absolute; left: 50%; bottom: -20vh; width: 90vmax; height: 60vmax; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(circle, rgba(214,128,50,.22), transparent 60%); animation: flicker 5s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { opacity: .85; } 20% { opacity: 1; } 35% { opacity: .75; } 60% { opacity: .95; } 80% { opacity: .8; } }
+#rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.leaf { position: absolute; top: 0; pointer-events: none; opacity: .75; animation: leafFall linear infinite; will-change: transform; }
+.leaf svg { display: block; width: 100%; animation: leafSway ease-in-out infinite alternate; }
+@keyframes leafFall { from { transform: translateY(-14vh) rotate(0deg); } to { transform: translateY(114vh) rotate(520deg); } }
+@keyframes leafSway { from { transform: translateX(-28px); } to { transform: translateX(28px); } }
+
+.lock-wrap { position: relative; display: flex; flex-direction: column; align-items: center; width: min(88vw, 400px); animation: cardIn 1.6s cubic-bezier(.2,.8,.2,1) backwards; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .9s ease; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+.lock-card { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.catlane { position: relative; width: 100%; height: 56px; margin-bottom: 2px; }
+#cat { position: absolute; left: 0; bottom: -4px; width: 80px; height: 56px; image-rendering: pixelated; filter: drop-shadow(0 0 6px rgba(95,224,138,.18)); }
+.lock-question { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 400; font-size: clamp(1.8rem, 5vw, 2.3rem); line-height: 1.1; color: #eadfc8; margin-bottom: 18px; }
+.field { width: 100%; position: relative; }
+#passwordInput {
+  width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(201,162,92,.45); border-radius: 0;
+  padding: 10px 4px; color: #f1e6cf; font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; letter-spacing: 6px; text-align: center; outline: none;
+  transition: border-color .4s ease, box-shadow .4s ease;
+}
+#passwordInput:focus { border-color: #d9b46c; box-shadow: 0 10px 20px -14px rgba(217,180,108,.9); }
+#passwordInput::placeholder { color: rgba(234,223,200,.22); letter-spacing: 3px; font-style: italic; font-size: 1.1rem; }
+.lock-msg { height: 18px; margin-top: 18px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: #c98a8a; opacity: 0; transition: opacity .4s ease; }
+.lock-msg.show { opacity: 1; }
+.shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake { 10%,90% { transform: translateX(-2px); } 20%,80% { transform: translateX(4px); } 30%,50%,70% { transform: translateX(-6px); } 40%,60% { transform: translateX(6px); } }
+.lock-screen.open .lock-wrap { transform: translateY(-18px) scale(1.03); opacity: 0; }
+</style>
 </head>
-
 <body>
 
-  <!-- LOCK SCREEN -->
-  <div class="lock-screen" id="lockScreen">
-    <div class="minimal-lock">
-      <p class="lock-question">
-        enter your pet's name
-      </p>
-      <input type="password" id="passwordInput" placeholder="password">
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen">
+  <div class="glow"></div>
+  <canvas id="rain"></canvas>
+  <div class="lock-wrap" id="lockWrap">
+    <div class="lock-card" id="lockCard">
+      <p class="lock-question">enter your pet's name</p>
+      <div class="catlane" id="catLane"><canvas id="cat" width="20" height="14"></canvas></div>
+      <div class="field">
+        <input type="password" id="passwordInput" placeholder="the name" aria-label="password" autocomplete="off" enterkeyhint="go" autofocus>
+      </div>
+      <p class="lock-msg" id="lockMsg">that is not the name</p>
+    </div>
+  </div>
+</div>
+
+<div class="counter" aria-live="polite">01 / 07</div>
+
+<div class="hint" id="hint">drag up · tap · scroll</div>
+
+<div class="stack">
+
+  <!-- PAGE 1 -->
+  <div class="paper intro">
+    <div class="flower flower1">✿</div>
+    <div class="flower flower2">❀</div>
+    <div class="flower flower3">✾</div>
+    <div class="flower flower4">✿</div>
+    <div class="number">01</div>
+    <h1>happy<br>birthday</h1>
+    <p>top 5 women ever;</p>
+    <div class="note">I hope you are a bit heavy now</div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="paper page-two">
+    <div class="sparkle sparkle1">✦</div>
+    <div class="sparkle sparkle2">⋆</div>
+    <div class="sparkle sparkle3">✧</div>
+    <div class="tape tape1"></div>
+    <div class="tape tape2"></div>
+    <div class="scribble scribble1">fuck yeah</div>
+    <div class="scribble scribble2">19</div>
+    <div class="constellation"></div>
+    <div class="number">02</div>
+    <h1>Go</h1>
+    <p>
+      everyone is older now,
+      rawer,
+      kinder,
+      more honest —
+      too exhausted to disguise
+      their humanity any longer,
+      too aware of love’s rarity
+      and fleetingness
+      not to seize it while they can.
+      <br><br>
+      surrendering.
+      not growing into some
+      perfect shape,
+      just letting a free mind
+      become whatever it becomes.
+    </p>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="paper vinyl-page">
+    <div class="number">03</div>
+    <div class="vinyl-wrapper">
+      <div class="album-cover">
+        <img src="https://upload.wikimedia.org/wikipedia/en/b/b2/Lorde_-_Melodrama.png" alt="Melodrama album cover" referrerpolicy="no-referrer" draggable="false" onerror="this.style.display='none'">
+      </div>
+      <div class="vinyl">
+        <div class="shine"></div>
+        <div class="vinyl-center"></div>
+      </div>
+    </div>
+    <div>
+      <h1>melodrama</h1>
+      <p>I listened to this before making this, track 6 is my favorite.</p>
     </div>
   </div>
 
-  <div class="counter">
-    01 / 07
+  <!-- PAGE 4 -->
+  <div class="paper">
+    <div class="number">04</div>
+    <h1>memory</h1>
+    <p>
+      fav of you holding that lip balm in the middle of flats, showing off your braces as bright as you can, never
+      seen like that never will
+    </p>
   </div>
 
-  <div class="stack">
-
-    <!-- PAGE 1 -->
-    <div class="paper intro">
-      <div class="flower flower1">✿</div>
-      <div class="flower flower2">❀</div>
-      <div class="flower flower3">✾</div>
-      <div class="flower flower4">✿</div>
-
-      <div class="number">01</div>
-      <h1>happy<br>birthday</h1>
-      <p>top 5 women ever;</p>
-
-      <div class="note">
-        I hope you are a bit heavy now
-      </div>
-    </div>
-
-    <!-- PAGE 2 -->
-    <div class="paper page-two">
-      <div class="sparkle sparkle1">✦</div>
-      <div class="sparkle sparkle2">⋆</div>
-      <div class="sparkle sparkle3">✧</div>
-
-      <div class="tape tape1"></div>
-      <div class="tape tape2"></div>
-
-      <div class="scribble scribble1">fuck yeah</div>
-      <div class="scribble scribble2">19</div>
-
-      <div class="constellation"></div>
-
-      <div class="number">02</div>
-      <h1>Go</h1>
-      <p>
-        everyone is older now,
-        rawer,
-        kinder,
-        more honest —
-        too exhausted to disguise
-        their humanity any longer,
-        too aware of love’s rarity
-        and fleetingness
-        not to seize it while they can.
-        <br><br>
-        surrendering.
-        not growing into some
-        perfect shape,
-        just letting a free mind
-        become whatever it becomes.
-      </p>
-    </div>
-
-    <!-- PAGE 3 -->
-    <div class="paper vinyl-page">
-      <div class="number">03</div>
-      <div class="vinyl-wrapper">
-        <div class="album-cover">
-          <img src="https://upload.wikimedia.org/wikipedia/en/b/b2/Lorde_-_Melodrama.png">
-        </div>
-        <div class="vinyl">
-          <div class="shine"></div>
-          <div class="vinyl-center"></div>
-        </div>
-      </div>
-      <div>
-        <h1>melodrama</h1>
-        <p>I listened to this before making this, track 6 is my favorite.</p>
-      </div>
-    </div>
-
-    <!-- PAGE 4 -->
-    <div class="paper">
-      <div class="number">04</div>
-      <h1>memory</h1>
-      <p>
-        fav of you holding that lip balm in the middle of flats, showing off your braces as bright as you can, never
-        seen like that never will
-      </p>
-    </div>
-
-    <!-- PAGE 5 -->
-    <div class="paper">
-      <div class="number">05</div>
-      <h1>cs</h1>
-      <p>
-        i thought for so long that time was like a line, that our moments were laid out like dominoes, and that they
-        fell, one into another and on it went, just days tipping, one into the next, into the next, in a long line
-        between the
-        beginning and the end. but i was wrong. it's not like that at all. our moments fall around us like rain. or
-        snow. or confetti.
-      </p>
-    </div>
-
-    <!-- PAGE 6 -->
-    <div class="paper">
-      <div class="number">06</div>
-      <h1>last</h1>
-      <p>
-        I'd like to think when we held hands for the first time for a minute completely & I did too. I am
-        so ashamed but I see it now,
-        you should be yourself & haven't felt a presence so strong & calm.
-      </p>
-    </div>
-
-    <!-- PAGE 7 -->
-    <div class="paper final">
-      <div class="number">07</div>
-      <h1>:)</h1>
-      <p>
-        thank you for being here.<br>
-        I'm losing my hair<br>
-        Happy 19th birthday.
-      </p>
-    </div>
-
-    <!-- NAV -->
-    <div class="nav">
-      <div class="nav-arrow up">↑</div>
-      <div class="nav-arrow down">↓</div>
-    </div>
-
+  <!-- PAGE 5 -->
+  <div class="paper">
+    <div class="number">05</div>
+    <h1>cs</h1>
+    <p>
+      i thought for so long that time was like a line, that our moments were laid out like dominoes, and that they
+      fell, one into another and on it went, just days tipping, one into the next, into the next, in a long line
+      between the
+      beginning and the end. but i was wrong. it's not like that at all. our moments fall around us like rain. or
+      snow. or confetti.
+    </p>
   </div>
 
-  <script>
-    const papers = [...document.querySelectorAll(".paper")];
-    const counter = document.querySelector(".counter");
-    const upArrow = document.querySelector(".up");
-    const downArrow = document.querySelector(".down");
-    const vinyl = document.querySelector(".vinyl");
+  <!-- PAGE 6 -->
+  <div class="paper">
+    <div class="number">06</div>
+    <h1>last</h1>
+    <p>
+      I'd like to think when we held hands for the first time for a minute completely & I did too. I am
+      so ashamed but I see it now,
+      you should be yourself & haven't felt a presence so strong & calm.
+    </p>
+  </div>
 
-    let activePaper = null;
-    let startY = 0;
-    let currentMove = 0;
-    let vinylSpin = null;
-    let isAnimating = false;
+  <!-- PAGE 7 -->
+  <div class="paper final">
+    <div class="number">07</div>
+    <h1>:)</h1>
+    <p>
+      thank you for being here.<br>
+      I'm losing my hair<br>
+      Happy 19th birthday.
+    </p>
+  </div>
 
-    const originalZ = papers.map((p) =>
-      parseInt(getComputedStyle(p).zIndex) || 0
-    );
+  <div class="coils" id="coils"></div>
 
-    papers.forEach((paper, i) => {
-      gsap.to(paper, {
-        y: `+=${6 + i}`,
-        duration: 2 + i * 0.15,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
-    });
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-arrow up" aria-label="Previous card" disabled>↑</button>
+    <button class="nav-arrow down" aria-label="Next card">↓</button>
+  </div>
 
-    const stackRotateY = gsap.quickTo(".stack", "rotationY", {
-      duration: 1.2,
-      ease: "power3.out"
-    });
-    const stackRotateX = gsap.quickTo(".stack", "rotationX", {
-      duration: 1.2,
-      ease: "power3.out"
-    });
+</div>
 
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch" || activePaper) return;
+<script>
+const stack = document.querySelector(".stack");
+const papers = [...document.querySelectorAll(".paper")];
+const total = papers.length;
+const counter = document.querySelector(".counter");
+const upArrow = document.querySelector(".up");
+const downArrow = document.querySelector(".down");
+const vinyl = document.querySelector(".vinyl");
+const vinylCard = document.querySelector(".vinyl-page");
+const lockScreen = document.getElementById("lockScreen");
+const passwordInput = document.getElementById("passwordInput");
 
-      const x = (e.clientX / window.innerWidth - 0.5) * 20;
-      const y = (e.clientY / window.innerHeight - 0.5) * 20;
-      stackRotateY(x * 0.4);
-      stackRotateX(-y * 0.3);
-    }, { passive: true });
+let vinylSpin = null;
+let unlocked = false;
 
-    const setters = papers.map((paper) => ({
-      y: gsap.quickTo(paper, "y", { duration: 0.18, ease: "power2.out" }),
-      rotate: gsap.quickTo(paper, "rotation", { duration: 0.2, ease: "power2.out" }),
-      rotateX: gsap.quickTo(paper, "rotateX", { duration: 0.25, ease: "power2.out" }),
-      scale: gsap.quickTo(paper, "scale", { duration: 0.2, ease: "power2.out" }),
-      skew: gsap.quickTo(paper, "skewX", { duration: 0.2, ease: "power2.out" })
-    }));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-    function updateCounter() {
-      let removed = papers.filter(p => p.classList.contains("removed")).length;
-      let current = Math.min(7, removed + 1);
-      counter.innerHTML = `0${current} / 07`;
+/* spiral coils */
+const coils = document.getElementById("coils");
+for (let i = 0; i < 14; i++) coils.insertAdjacentHTML("beforeend", "<div class='coil'><i></i></div>");
+
+/* Per-page physics. a = angle in degrees around the top hinge:
+   0 = hanging flat in front, 90 = lifted toward you, 180 = straight up over the spiral,
+   270 = falling back, 360 = hanging flat BEHIND the pad. */
+const S = papers.map(() => ({ a: 0, v: 0, t: 0, held: false, gone: false }));
+const activeIdx = () => S.findIndex((s) => !s.gone);
+
+function render(p, s, i) {
+  const a = s.a, rad = (a * Math.PI) / 180;
+  const sway = clamp(s.v * 0.004, -2, 2);
+  p.style.transform = `rotateX(${a}deg) rotateZ(${sway}deg)`;
+  p.classList.toggle("back", a > 90 && a < 270);               // we see the blank back of the page
+  const above = i > 0 ? S[i - 1].a : 0;                         // page lifting over this one casts a shadow
+  const cast = above > 0 && above < 180 ? 0.32 * Math.sin((above * Math.PI) / 180) : 0;
+  p.style.setProperty("--shade", Math.min(0.55, 0.3 * Math.abs(Math.sin(rad)) + cast).toFixed(3));
+  p.style.zIndex = a > 200 ? 0 : a > 3 || a < -3 ? total + 1 : total - i; // falls behind the pad
+  p.style.visibility = s.gone && a > 345 ? "hidden" : "visible";
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.032, (now - last) / 1000);
+  last = now;
+  S.forEach((s, i) => {
+    if (!s.held) {
+      const k = REDUCED ? 400 : 38, c = 2 * Math.sqrt(k); // damping ratio 1 = smooth, no bounce
+      s.v += (-k * (s.a - s.t) - c * s.v) * dt;
+      s.a += s.v * dt;
+      if (Math.abs(s.a - s.t) < 0.03 && Math.abs(s.v) < 0.5) { s.a = s.t; s.v = 0; } // settle exactly
+      if (s.a < -6) { s.a = -6; s.v *= 0.2; }
+      if (s.a > 360) { s.a = 360; s.v = 0; }
     }
+    render(papers[i], s, i);
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
 
-    function checkVinyl() {
-      const removedCount = papers.filter(p => p.classList.contains("removed")).length;
-      if (removedCount === 2) {
-        gsap.to(vinyl, {
-          x: window.innerWidth < 768 ? 45 : 120,
-          duration: 1.8,
-          ease: "expo.out"
-        });
-        if (!vinylSpin) {
-          vinylSpin = gsap.to(vinyl, {
-            rotation: "+=360",
-            duration: 8,
-            repeat: -1,
-            ease: "none"
-          });
-        }
-      } else {
-        gsap.to(vinyl, { x: 0, duration: 1.2, ease: "expo.out" });
-        if (vinylSpin) {
-          vinylSpin.kill();
-          vinylSpin = null;
-        }
-        gsap.set(vinyl, { rotation: 0 });
-      }
-    }
+/* mouse tilt */
+const tiltY = gsap.quickTo(stack, "rotationY", { duration: 1.2, ease: "power3.out" });
+const tiltX = gsap.quickTo(stack, "rotationX", { duration: 1.2, ease: "power3.out" });
+window.addEventListener("mousemove", (e) => {
+  tiltY((e.clientX / window.innerWidth - 0.5) * 8);
+  tiltX(-(e.clientY / window.innerHeight - 0.5) * 6);
+});
 
-    function updateStack() {
-      const activeCards = papers.filter(p => !p.classList.contains("removed"));
-      activeCards.forEach((paper, index) => {
-        gsap.to(paper, {
-          top: index * 14,
-          scale: 1 - (index * 0.015),
-          zIndex: papers.length - index,
-          duration: 0.4,
-          ease: "power2.out"
-        });
-      });
-    }
+function updateUI() {
+  const gone = S.filter((s) => s.gone).length;
+  counter.textContent = `${String(gone + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  upArrow.disabled = gone === 0;
+  downArrow.disabled = gone >= total - 1;
+}
 
-    function removePaper(paper) {
-      if (!paper || isAnimating) return;
-      if (paper.classList.contains("removed")) return;
+function checkVinyl() {
+  const onVinyl = papers[activeIdx()] === vinylCard;
+  if (onVinyl) {
+    gsap.to(vinyl, { x: window.innerWidth <= 768 ? 45 : 120, duration: 1.8, ease: "expo.out" });
+    if (!vinylSpin) vinylSpin = gsap.to(vinyl, { rotation: "+=360", duration: 8, repeat: -1, ease: "none" });
+  } else {
+    gsap.to(vinyl, { x: 0, duration: 1.2, ease: "expo.out" });
+    if (vinylSpin) { vinylSpin.kill(); vinylSpin = null; }
+    gsap.set(vinyl, { rotation: 0 });
+  }
+}
 
-      isAnimating = true;
-      paper.classList.add("removed");
-      gsap.set(paper, { zIndex: 0 });
-      updateStack();
+/* lift the page up, over the spiral and down behind the pad */
+function flipUp(i, kick = 140) {
+  if (i < 0 || i >= total - 1 || S[i].gone) return false; // last page stays
+  const s = S[i];
+  s.gone = true; s.held = false; s.t = 360; s.v = clamp(Math.max(s.v, kick), 0, 600);
+  updateUI(); checkVinyl();
+  document.getElementById("hint").classList.add("hide");
+  return true;
+}
 
-      gsap.timeline({
-        onComplete: () => {
-          isAnimating = false;
-        }
-      })
-        .to(paper, {
-          y: -120,
-          rotateX: 14,
-          rotation: -2,
-          duration: 0.18,
-          ease: "power2.out"
-        })
-        .to(paper, {
-          y: -1600,
-          rotation: 8,
-          rotateX: -25,
-          filter: "blur(6px)",
-          duration: 1.25,
-          ease: "expo.inOut"
-        }, "-=0.05");
+/* bring the last page back up from behind and let it fall flat */
+function flipBack() {
+  let i = -1;
+  S.forEach((s, k) => { if (s.gone) i = k; });
+  if (i < 0) return;
+  const s = S[i];
+  s.gone = false; s.held = false; s.t = 0;
+  if (s.a > 300) s.a = 320;
+  s.v = -140;
+  updateUI(); checkVinyl();
+}
 
-      updateCounter();
-      checkVinyl();
-    }
+/* drag the top page upward */
+let drag = null, startY = 0, hist = [], tapY = 0, tapT = 0, lastY = 0;
+papers.forEach((paper, i) => {
+  paper.addEventListener("pointerdown", (e) => {
+    if (!unlocked || i !== activeIdx() || S[i].a > 20) return;
+    drag = i; hist = []; tapY = lastY = e.clientY; tapT = performance.now();
+    S[i].held = true; S[i].v = 0;
+    startY = e.clientY + S[i].a / 0.9;
+    paper.setPointerCapture(e.pointerId);
+    paper.style.cursor = "grabbing";
+  });
+});
+window.addEventListener("pointermove", (e) => {
+  if (drag === null) return;
+  const s = S[drag];
+  lastY = e.clientY;
+  s.a = clamp((startY - e.clientY) * 0.9, -10, 185);
+  const now = performance.now();
+  hist.push([now, s.a]);
+  hist = hist.filter((h) => now - h[0] < 90);
+});
+function release() {
+  if (drag === null) return;
+  const i = drag, s = S[i];
+  drag = null; s.held = false; papers[i].style.cursor = "";
+  let vel = 0;
+  if (hist.length > 1) {
+    const [t0, a0] = hist[0], [t1, a1] = hist[hist.length - 1];
+    vel = ((a1 - a0) / Math.max(1, t1 - t0)) * 1000; // deg/s
+  }
+  s.v = clamp(vel, -700, 700);
+  if (Math.abs(lastY - tapY) < 6 && performance.now() - tapT < 350 && Math.abs(vel) < 40) { s.a = 0; s.v = 0; flipUp(i); return; } // tap
+  const commit = s.a > 70 || (s.v > 180 && s.a > 15);
+  if (!(commit && flipUp(i, s.v))) s.t = 0;
+}
+window.addEventListener("pointerup", release);
+window.addEventListener("pointercancel", release);
 
-    function restorePaper() {
-      if (isAnimating) return;
-      const removed = papers.filter(p => p.classList.contains("removed"));
-      const last = removed[removed.length - 1];
+downArrow.addEventListener("click", () => flipUp(activeIdx()));
+upArrow.addEventListener("click", flipBack);
+window.addEventListener("keydown", (e) => {
+  if (!unlocked) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); flipUp(activeIdx()); }
+  if (e.key === "ArrowUp") { e.preventDefault(); flipBack(); }
+});
 
-      if (!last) return;
+window.addEventListener("resize", () => { if (papers[activeIdx()] === vinylCard) checkVinyl(); });
+let wheelLock = 0;
+window.addEventListener("wheel", (e) => {
+  if (!unlocked || performance.now() < wheelLock || Math.abs(e.deltaY) < 8) return;
+  wheelLock = performance.now() + 900;
+  e.deltaY > 0 ? flipUp(activeIdx()) : flipBack();
+}, { passive: true });
 
-      isAnimating = true;
-      last.classList.remove("removed");
+updateUI();
 
-      const idx = papers.indexOf(last);
-      gsap.set(last, { zIndex: originalZ[idx] });
-      updateStack();
+/* LOCK SYSTEM */
+/* autumn rain */
+const rain = document.getElementById("rain"), rctx = rain.getContext("2d");
+let RW, RH, RD = 1, drops = [], rainOn = true;
+const mkDrop = (init) => ({ x: Math.random() * RW * 1.15, y: init ? Math.random() * RH : -40 * RD, l: (14 + Math.random() * 26) * RD, v: (13 + Math.random() * 13) * RD, a: 0.12 + Math.random() * 0.26 });
+function sizeRain() {
+  RD = Math.min(window.devicePixelRatio || 1, 2);
+  RW = rain.width = innerWidth * RD; RH = rain.height = innerHeight * RD;
+  drops = Array.from({ length: Math.round(innerWidth / 5) }, () => mkDrop(true));
+}
+function drawRain() {
+  if (!rainOn) return;
+  rctx.clearRect(0, 0, RW, RH);
+  rctx.lineWidth = RD;
+  for (const d of drops) {
+    rctx.strokeStyle = `rgba(185,198,218,${d.a})`;
+    rctx.beginPath(); rctx.moveTo(d.x, d.y); rctx.lineTo(d.x - d.l * 0.18, d.y + d.l); rctx.stroke();
+    d.y += d.v; d.x -= d.v * 0.18;
+    if (d.y > RH) Object.assign(d, mkDrop(false));
+  }
+  requestAnimationFrame(drawRain);
+}
+sizeRain(); window.addEventListener("resize", sizeRain); drawRain();
 
-      gsap.fromTo(last, {
-        y: -1400,
-        rotateX: -10,
-        rotation: 1.2,
-        filter: "blur(4px)"
-      }, {
-        y: 0,
-        rotateX: 0,
-        rotation: 0,
-        filter: "blur(0px)",
-        duration: .95,
-        ease: "power4.out",
-        onComplete: () => {
-          isAnimating = false;
-        }
-      });
+/* falling leaves */
+const leafColors = ["#8b2e1f", "#b5541c", "#c9892f", "#6e1e26", "#9a6b2a", "#7a3a1a"];
+for (let i = 0; i < 9; i++) {
+  const el = document.createElement("div");
+  const w = 16 + Math.random() * 20, c = leafColors[i % leafColors.length];
+  el.className = "leaf";
+  el.style.cssText = `left:${Math.random() * 100}%;width:${w}px;animation-duration:${(9 + Math.random() * 9).toFixed(1)}s;animation-delay:${(-Math.random() * 14).toFixed(1)}s`;
+  el.innerHTML = `<svg viewBox="0 0 24 24" style="animation-duration:${(2.5 + Math.random() * 2.5).toFixed(1)}s"><path d="M12 2c4 3 7 7 6 12-1 4-4 7-6 8-2-1-5-4-6-8-1-5 2-9 6-12z" fill="${c}"/><path d="M12 7v15" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`;
+  lockScreen.insertBefore(el, document.getElementById("lockWrap"));
+}
+/* pixel-art cat that wanders along the line */
+const catEl = document.getElementById("cat"), cctx = catEl.getContext("2d"), lane = document.getElementById("catLane");
+const CW = 20, CH = 14;
+// hand-drawn kitten (k body, h fur highlight, g eyes, n nose, e inner ear)
+const HEAD = [
+  ".........kk..kk...",
+  ".........kekkkekk.",
+  ".........kkkkkkkk.",
+  ".........kkgkkgkk.",
+  ".........kkgkkgkk.",
+  "....kkkkkkkkknkkk.",
+  "...kkkkkkkkkkkkk..",
+  "..kkkkkkkkkkkk....",
+  "..kkkkkkkkkkk.....",
+  "..kkkkkkkkkkk.....",
+];
+const TAILS = [[[1,6],[0,5],[0,4],[0,3]], [[1,6],[1,5],[1,4],[0,3]]];
+const HI = [[6,6],[7,6],[5,7],[11,2],[12,2]];
+function drawCat(frame, eye, tail, walking) {
+  const g = Array.from({ length: CH }, () => Array(CW).fill("."));
+  const put = (x, y, c) => { if (y >= 0 && x >= 0) g[y + 1][x + 1] = c; };
+  HEAD.forEach((r, y) => [...r].forEach((c, x) => { if (c !== ".") put(x, y, c === "g" && (eye === 2 || (eye === 1 && y === 3)) ? "k" : c); }));
+  // legs: diagonal pairs, 4-frame cycle (planted, sliding back, then lifted and swung forward)
+  [[3, 0], [6, 2], [9, 2], [12, 0]].forEach(([bx, ph]) => {
+    const i = walking ? (frame + ph) % 4 : 1, x = bx + (walking ? [1, 0, -1, 0][i] : 0), lift = walking && i === 3;
+    put(x, 10, "k"); put(x + 1, 10, "k");
+    if (!lift) { put(x, 11, "k"); put(x + 1, 11, "k"); }
+  });
+  if (eye === 2) [[10, 4], [11, 4], [14, 4], [15, 4]].forEach(([x, y]) => put(x, y, "z")); // peaceful closed eyes
+  TAILS[tail].forEach(([x, y]) => put(x, y, "k"));
+  HI.forEach(([x, y]) => put(x, y, "h"));
+  const col = { k: "#0b0908", h: "#26211f", g: "#5fe08a", n: "#b57878", e: "#4a2a2e", z: "#58c487" };
+  cctx.clearRect(0, 0, CW, CH);
+  const solid = (x, y) => g[y] && g[y][x] && g[y][x] !== ".";
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+    if (g[y][x] !== ".") { cctx.fillStyle = col[g[y][x]]; cctx.fillRect(x, y, 1, 1); }
+    else if (solid(x-1,y) || solid(x+1,y) || solid(x,y-1) || solid(x,y+1)) { cctx.fillStyle = "rgba(190,160,110,.2)"; cctx.fillRect(x, y, 1, 1); }
+  }
+}
+let cx = 8, cdir = 1, cv = 0, walking = true, cState = 3, cFrame = 0, cFt = 0, cTail = 0, cTt = 0, cBlink = 0, cBt = 3, cLast = performance.now(), cKey = "", cShut = 0, cEye = 1; // cShut: eyes stay shut while the password is being typed
+const CSPEED = 26;
+function catTick(now) {
+  if (!rainOn) return;
+  const dt = Math.min(0.05, (now - cLast) / 1000); cLast = now;
+  const max = Math.max(0, lane.clientWidth - 80);
+  cState -= dt;
+  if (cState <= 0) {
+    walking = !walking;
+    cState = walking ? 3 + Math.random() * 3 : 1.8 + Math.random() * 2.2;
+    if (walking && Math.abs(cv) < 2) cdir = cx < 14 ? 1 : cx > max - 14 ? -1 : Math.random() < 0.5 ? 1 : -1; // only turn while standing still
+  }
+  // reached an edge: stop and rest instead of snapping around
+  if ((cdir > 0 && cx >= max - 2) || (cdir < 0 && cx <= 2)) { walking = false; cState = Math.max(cState, 1.2); }
+  // smooth speed: ease in and out
+  const target = walking ? CSPEED : 0;
+  cv += (target - cv) * Math.min(1, dt * 5);
+  if (Math.abs(cv) < 0.4 && !walking) cv = 0;
+  cx = Math.min(max, Math.max(0, cx + cdir * cv * dt));
+  // step animation follows actual speed so feet don't slide
+  const moving = cv > 3;
+  if (moving) { cFt += dt * (cv / CSPEED); if (cFt > 0.15) { cFt = 0; cFrame = (cFrame + 1) % 4; } } else cFrame = 0;
+  cTt += dt; if (cTt > (moving ? 0.6 : 1.1)) { cTt = 0; cTail ^= 1; }
+  cBt -= dt; if (cBt <= 0) { cBlink = 0.14; cBt = 3 + Math.random() * 2.5; }
+  if (cBlink > 0) cBlink -= dt;
+  if (cShut > 0) cShut -= dt;
+  if (cShut > 0) { walking = false; cState = Math.max(cState, 0.8); } // stops and settles while you type
+  const wantShut = cBlink > 0 || cShut > 0;
+  if (wantShut) cEye = 0; else cEye += (1 - cEye) * Math.min(1, dt * 8); // closes instantly, opens softly
+  const eye = cEye > 0.7 ? 0 : cEye > 0.25 ? 1 : 2;
+  const key = `${cFrame}${eye}${cTail}${moving ? 1 : 0}`;
+  if (key !== cKey) { cKey = key; drawCat(cFrame, eye, cTail, moving); }
+  catEl.style.transform = `translateX(${cx.toFixed(1)}px) scaleX(${cdir})`;
+  requestAnimationFrame(catTick);
+}
+requestAnimationFrame(catTick);
 
-      updateCounter();
-      checkVinyl();
-    }
+const lockCard = document.getElementById("lockWrap");
+const lockMsg = document.getElementById("lockMsg");
 
-    papers.forEach((paper, index) => {
-      paper.addEventListener("pointerdown", (e) => {
-        if (isAnimating) return;
-        if (paper.classList.contains("removed")) return;
-
-        activePaper = {
-          el: paper,
-          index: index
-        };
-
-        startY = e.clientY;
-        paper.setPointerCapture(e.pointerId);
-      });
-    });
-
-    let pendingPointerMove = null;
-    let pointerFrame = null;
-
-    window.addEventListener("pointermove", (e) => {
-      if (!activePaper) return;
-
-      pendingPointerMove = e;
-      if (pointerFrame) return;
-
-      pointerFrame = requestAnimationFrame(() => {
-        pointerFrame = null;
-        if (!activePaper || !pendingPointerMove) return;
-
-        currentMove = Math.min(0, pendingPointerMove.clientY - startY);
-        pendingPointerMove = null;
-
-        const paper = activePaper.el;
-        const set = setters[activePaper.index];
-        const resisted = currentMove * 0.7;
-
-        set.skew(resisted / 18 * 0.15);
-        set.y(resisted);
-        set.rotate(resisted / 140);
-        set.rotateX(Math.abs(resisted) / 18);
-        set.scale(1 + Math.abs(resisted) / 9000);
-      });
-    });
-
-    function finishPointer(pointerId) {
-      if (!activePaper) return;
-
-      const paper = activePaper.el;
-      const set = setters[activePaper.index];
-
-      if (currentMove < -120) {
-        removePaper(paper);
-      } else {
-        set.y(0);
-        set.rotate(0);
-        set.rotateX(0);
-        set.scale(1);
-        set.skew(0);
-      }
-      activePaper = null;
-      pendingPointerMove = null;
-      if (pointerFrame) {
-        cancelAnimationFrame(pointerFrame);
-        pointerFrame = null;
-      }
-      if (pointerId !== undefined && paper.hasPointerCapture(pointerId)) {
-        paper.releasePointerCapture(pointerId);
-      }
-    }
-
-    window.addEventListener("pointerup", (e) => finishPointer(e.pointerId));
-    window.addEventListener("pointercancel", (e) => finishPointer(e.pointerId));
-
-    downArrow.addEventListener("click", () => {
-      const current = papers.find(p => !p.classList.contains("removed"));
-      removePaper(current);
-    });
-
-    upArrow.addEventListener("click", () => {
-      restorePaper();
-    });
-
-    /* LOCK SYSTEM */
-    const lockScreen = document.getElementById("lockScreen");
-    const passwordInput = document.getElementById("passwordInput");
-
-    function unlockSite() {
-      const value = passwordInput.value.trim().toLowerCase();
-
-      if (value === "toto") {
-        gsap.to(lockScreen, {
-          opacity: 0,
-          duration: 1,
-          ease: "power2.out",
-          onComplete: () => {
-            lockScreen.style.display = "none";
-          }
-        });
-      } else {
-        passwordInput.classList.add("shake");
-
-        setTimeout(() => {
-          passwordInput.classList.remove("shake");
-        }, 300);
-      }
-    }
-
-    passwordInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        unlockSite();
-      }
-    });
-
-  </script>
+function unlockSite() {
+  if (unlocked) return;
+  if (passwordInput.value.trim().toLowerCase() === "toto") {
+    unlocked = true;
+    passwordInput.blur();
+    lockMsg.classList.remove("show");
+    lockScreen.style.pointerEvents = "none";
+    lockScreen.classList.add("open");
+    gsap.from(stack, { y: 50, opacity: 0, duration: 1.4, delay: 0.8, ease: "power3.out" });
+    gsap.to(lockScreen, { opacity: 0, duration: 1.3, delay: 0.6, ease: "power2.inOut", onComplete: () => { lockScreen.style.display = "none"; rainOn = false; } });
+  } else {
+    cShut = 0;
+    lockMsg.classList.add("show");
+    document.getElementById("lockCard").classList.remove("shake");
+    void lockCard.offsetWidth;
+    document.getElementById("lockCard").classList.add("shake");
+    passwordInput.select();
+  }
+}
+function shutEyes() { cShut = 1.1; cEye = 0; drawCat(cFrame, 2, cTail, false); cKey = ""; } // instant, no waiting for the next frame
+passwordInput.addEventListener("keydown", (e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") shutEyes(); });
+passwordInput.addEventListener("input", () => { lockMsg.classList.remove("show"); shutEyes(); });
+passwordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockSite(); });
+passwordInput.focus();
+</script>
 </body>
-
 </html>
