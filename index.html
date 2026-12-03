@@ -567,7 +567,7 @@ function drawCat(frame, eye, tail, walking) {
   if (eye === 2) [[10, 4], [11, 4], [14, 4], [15, 4]].forEach(([x, y]) => put(x, y, "z")); // peaceful closed eyes
   TAILS[tail].forEach(([x, y]) => put(x, y, "k"));
   HI.forEach(([x, y]) => put(x, y, "h"));
-  const col = { k: "#0b0908", h: "#26211f", g: "#5fe08a", n: "#b57878", e: "#4a2a2e", z: "#58c487" };
+  const col = { k: "#0b0908", h: "#26211f", g: "#5fe08a", n: "#b57878", e: "#4a2a2e", z: "#26211f" };
   cctx.clearRect(0, 0, CW, CH);
   const solid = (x, y) => g[y] && g[y][x] && g[y][x] !== ".";
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
@@ -575,7 +575,7 @@ function drawCat(frame, eye, tail, walking) {
     else if (solid(x-1,y) || solid(x+1,y) || solid(x,y-1) || solid(x,y+1)) { cctx.fillStyle = "rgba(190,160,110,.2)"; cctx.fillRect(x, y, 1, 1); }
   }
 }
-let cx = 8, cdir = 1, cv = 0, walking = true, cState = 3, cFrame = 0, cFt = 0, cTail = 0, cTt = 0, cBlink = 0, cBt = 3, cLast = performance.now(), cKey = "", cShut = 0, cEye = 1; // cShut: eyes stay shut while the password is being typed
+let cx = 8, cdir = 1, cv = 0, walking = true, cState = 3, cFrame = 0, cFt = 0, cTail = 0, cTt = 0, cBlink = 0, cBt = 3, cLast = performance.now(), cKey = "", cHeld = false; // cHeld: eyes are fully shut only while a key is down
 const CSPEED = 26;
 function catTick(now) {
   if (!rainOn) return;
@@ -600,11 +600,8 @@ function catTick(now) {
   cTt += dt; if (cTt > (moving ? 0.6 : 1.1)) { cTt = 0; cTail ^= 1; }
   cBt -= dt; if (cBt <= 0) { cBlink = 0.14; cBt = 3 + Math.random() * 2.5; }
   if (cBlink > 0) cBlink -= dt;
-  if (cShut > 0) cShut -= dt;
-  if (cShut > 0) { walking = false; cState = Math.max(cState, 0.8); } // stops and settles while you type
-  const wantShut = cBlink > 0 || cShut > 0;
-  if (wantShut) cEye = 0; else cEye += (1 - cEye) * Math.min(1, dt * 8); // closes instantly, opens softly
-  const eye = cEye > 0.7 ? 0 : cEye > 0.25 ? 1 : 2;
+  if (cHeld) { walking = false; cState = Math.max(cState, 0.8); } // settles while a key is down
+  const eye = cHeld ? 2 : cBlink > 0 ? 1 : 0; // 2 = fully closed (key only), 1 = squint blink, 0 = open
   const key = `${cFrame}${eye}${cTail}${moving ? 1 : 0}`;
   if (key !== cKey) { cKey = key; drawCat(cFrame, eye, cTail, moving); }
   catEl.style.transform = `translateX(${cx.toFixed(1)}px) scaleX(${cdir})`;
@@ -626,7 +623,6 @@ function unlockSite() {
     gsap.from(stack, { y: 50, opacity: 0, duration: 1.4, delay: 0.8, ease: "power3.out" });
     gsap.to(lockScreen, { opacity: 0, duration: 1.3, delay: 0.6, ease: "power2.inOut", onComplete: () => { lockScreen.style.display = "none"; rainOn = false; } });
   } else {
-    cShut = 0;
     lockMsg.classList.add("show");
     document.getElementById("lockCard").classList.remove("shake");
     void lockCard.offsetWidth;
@@ -634,10 +630,21 @@ function unlockSite() {
     passwordInput.select();
   }
 }
-function shutEyes() { cShut = 1.1; cEye = 0; drawCat(cFrame, 2, cTail, false); cKey = ""; } // instant, no waiting for the next frame
-passwordInput.addEventListener("keydown", (e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") shutEyes(); });
-passwordInput.addEventListener("input", () => { lockMsg.classList.remove("show"); shutEyes(); });
-passwordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockSite(); });
+
+const isTypingKey = (e) => e.key.length === 1 || e.key === "Backspace" || e.key === "Delete" || e.key === "Unidentified";
+function eyes(closed) { cHeld = closed; cKey = ""; drawCat(cFrame, closed ? 2 : 0, cTail, false); } // redraw immediately, no waiting for the next frame
+
+passwordInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { unlockSite(); return; }
+  if (isTypingKey(e) && !cHeld) eyes(true);
+});
+passwordInput.addEventListener("keyup", () => { if (cHeld) eyes(false); });
+passwordInput.addEventListener("blur", () => { if (cHeld) eyes(false); });
+passwordInput.addEventListener("input", () => {
+  lockMsg.classList.remove("show");
+  // some mobile keyboards don't send a proper keydown/keyup, so close briefly as a fallback
+  if (!cHeld) { eyes(true); setTimeout(() => { if (cHeld) eyes(false); }, 90); }
+});
 passwordInput.focus();
 </script>
 </body>
